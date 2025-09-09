@@ -1,12 +1,16 @@
 import { Component } from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Expense, ExpenseService } from '../expense.service';
+import { CommonModule } from '@angular/common';
+import { tap } from 'rxjs';
 
 @Component({
   selector: 'app-expense-form',
+  standalone: true,
   templateUrl: './expense-form.html',
   imports: [
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    CommonModule
   ],
   styleUrls: ['./expense-form.css']
 })
@@ -24,8 +28,17 @@ export class ExpenseForm {
 
   onSubmit(): void {
     if (this.expenseForm.valid) {
-      this.expenseService.addExpense(this.expenseForm.value as Omit<Expense, 'id'>);
-      this.expenseForm.reset(); // Reset the form after submission
+      const formValue = { ...this.expenseForm.value };
+      formValue.date = new Date(formValue.date);
+
+      this.expenseService.addExpense(formValue as Omit<Expense, 'id'>)
+        .pipe(
+          tap({
+            next: () => this.expenseForm.reset(),
+            error: (error) => console.error('Error adding expense:', error)
+          })
+        )
+        .subscribe();
     }
   }
 }

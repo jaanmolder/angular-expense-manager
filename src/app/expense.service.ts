@@ -1,4 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 export interface Expense {
   id: number;
@@ -12,40 +15,33 @@ export interface Expense {
   providedIn: 'root'
 })
 export class ExpenseService {
-  private expenses: Expense[] = [];
-  private nextId = 1;
+  private apiUrl = 'http://localhost:8080/api/v1/expenses';
+  expenses = signal<Expense[]>([]);
 
-  constructor() {
-    // Optional: Populate with some initial data for testing
-    this.expenses.push({ id: this.nextId++, title: 'Groceries', amount: 150, date: new Date() });
-    this.expenses.push({ id: this.nextId++, title: 'Dinner', amount: 50, date: new Date() });
+  constructor(private http: HttpClient) {
+    this.fetchExpenses().subscribe({
+      next: (data) => this.expenses.set(data),
+      error: (err) => console.error('Failed to fetch expenses:', err)
+    });
   }
 
-  getExpenses(): Expense[] {
-    return this.expenses;
+  fetchExpenses(): Observable<Expense[]> {
+    return this.http.get<Expense[]>(this.apiUrl)
+      .pipe(
+        map(expenses => expenses.map(expense => {
+          return {
+            ...expense,
+            date: new Date(expense.date)
+          };
+        }))
+      );
   }
 
-  addExpense(expense: Omit<Expense, 'id'>): void {
-    const newExpense = { ...expense, id: this.nextId++ };
-    this.expenses.push(newExpense);
+  addExpense(expense: Omit<Expense, 'id'>): Observable<Expense> {
+    return this.http.post<Expense>(this.apiUrl, expense);
   }
 
-  updateExpense(updatedExpense: Expense): void {
-    const index = this.expenses.findIndex(e => e.id === updatedExpense.id);
-    if (index !== -1) {
-      this.expenses[index] = updatedExpense;
-    }
-  }
-
-  deleteExpense(id: number): void {
-    this.expenses = this.expenses.filter(e => e.id !== id);
-  }
-
-  getMonthlyTotal(): number {
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    return this.expenses
-      .filter(e => e.date.getMonth() === currentMonth && e.date.getFullYear() === currentYear)
-      .reduce((total, expense) => total + expense.amount, 0);
+  deleteExpense(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
