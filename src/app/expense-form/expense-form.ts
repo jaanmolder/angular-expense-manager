@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import { Expense, ExpenseService } from '../expense-manager/expense.service';
+import { Expense, ExpenseService } from '../expense.service';
 
 @Component({
   selector: 'app-expense-form',

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Expense, ExpenseService } from './expense.service';
+import { Expense, ExpenseService } from '../expense.service';
 import {DatePipe, DecimalPipe, NgForOf} from '@angular/common';
 
 @Component({
