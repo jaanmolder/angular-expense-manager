@@ -1,0 +1,9 @@
+<h2>Expense Manager List</h2>
+<p>This month's total: ${{ monthlyTotal | number:'1.2-2' }}</p>
+
+<ul>
+  <li *ngFor="let expense of expenses">
+    {{ expense.title }} - ${{ expense.amount | number:'1.2-2' }} ({{ expense.date | date }})
+    <button (click)="deleteExpense(expense.id)">Delete</button>
+  </li>
+</ul>
